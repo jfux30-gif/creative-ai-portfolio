@@ -55,9 +55,21 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
   strip=thumb(page+'#work',pre+'poster.jpg','Watch the Frutiger Aero trailer')
  if i==5:strip=thumb(pre+'process.webp',pre+'process.webp','Open the original Hyper Roadster project sheet')
  tag='<span class="status">In progress</span>' if i==6 else ''
- cards+=f'<article><a class="entry" href="{page}"><span class="num">{i:02}</span><span class="medium">{e(category)}</span><div><h3>{e(title)}</h3><p>{e(desc)}</p></div><span class="open">{tag}<span class="read">Open project</span></span></a>'
- if attachments: cards+=f'<div class="files"><div class="thumbs">{strip}</div><strong>{amts[i-1]}</strong><ul class="assets">{direct}</ul></div>'
- cards+='</article>'
+ if i==1:
+  visual=f'<a class="preview paper" href="{url(links[0][1])}"><small>Justin Fu · Essay excerpt</small><b>{e(essay[0])}</b><p>{e(essay[1])}</p></a>'
+ elif i==2:
+  visual=f'<a class="preview radio-print" href="{url(links[0][1])}" aria-label="Open the Abstract Radio listening room"><span class="disc" aria-hidden="true"></span><span>Jenzi<br><b>Abstract Radio</b></span></a>'
+ elif i==3:
+  visual=f'<a class="preview series-print" href="{page}#work">{img(pre+"1.webp",alts[0])}{img(pre+"10.webp",alts[9])}</a>'
+ elif i==4:
+  visual=f'<video class="preview film" controls playsinline preload="none" aria-label="Frutiger Aero Map Trailer" poster="{pre}poster.jpg" src="{pre}Map_FrutigerAero_Trailer.mp4"></video>'
+ elif i==5:
+  visual=f'<a class="preview game-sheet" href="{pre}process.webp">{img(pre+"process.webp","Justin’s original Hyper Roadster project presentation")}</a>'
+ else:
+  visual=f'<a class="preview final-print" href="{page}"><span>Final project · In progress</span><b>THOMAS</b><small>Local desktop assistant</small></a>'
+ cards+=f'<article class="project-pair">{visual}<div class="project-info"><p class="kicker">{i:02} / {e(category)}</p><h3>{e(title)}</h3><p>{e(desc)}</p>{link(page,"Open project")}'
+ if attachments: cards+=f'<div class="files"><strong>{amts[i-1]}</strong><ul class="assets">{direct}</ul></div>'
+ cards+='</div></article>'
  original=''
  if (d/'process.webp').is_file(): original=f'<figure class="evidence">{thumb(pre+"process.webp",pre+"process.webp","Original process sheet for "+title)}<figcaption>Original process sheet · select to view full size</figcaption></figure>'
  if i==1:original=link(pre+'JustinF_VingeEssayProcess.pdf','Open original process PDF')
@@ -71,7 +83,7 @@ body='''<div class="mast"><span>Pratt Institute · Digital Arts</span><span>DDA5
 # Public root mirrors the gallery; its relative links target portfolio/ and assignments/.
 home=(SITE/'index.html').read_text()
 import re
-home=re.sub(r'(href|src)="(?!#|https?:)([^"]+)"',lambda m:m[1]+'="'+('' if m[2].startswith('../') else 'portfolio/')+m[2].removeprefix('../')+'"',home)
+home=re.sub(r'(href|src|poster)="(?!#|https?:)([^"]+)"',lambda m:m[1]+'="'+('' if m[2].startswith('../') else 'portfolio/')+m[2].removeprefix('../')+'"',home)
 (root/'index.html').write_text(home)
 out.mkdir(exist_ok=True)
 for f in SITE.iterdir():
