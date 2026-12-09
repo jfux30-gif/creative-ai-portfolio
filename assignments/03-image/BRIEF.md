@@ -1,5 +1,3 @@
-# Image / But Is It Art?
+# Can AI Make Art?
 
-Use image generation to respond visually to **“Can AI make art?”** Use any tools and interpret the question freely. Respond to a reading or express your own position. The result should be visual rather than an essay, sound work, or video.
-
-Document your process, approach, and choices. Present and explain the work in class review. For discussion prep, read Ted Chiang's essay and listen to the Ken Liu interview linked on the class board. Compare your view with an AI's analysis if useful.
+A loom weaves fragments of memory, a robot shapes light, and a gallery visitor casts a shadow that takes on a life of its own. Across ten images, Justin explores how an artist’s choices and a viewer’s experiences shape the meaning of an AI-generated image.

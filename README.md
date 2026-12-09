@@ -1,14 +1,17 @@
-# Justin Fu · Creative Practice with AI
-[Open the public portfolio](https://justin-fu-creative-practice.crookit.chatgpt.site/).
+# Creative Practice with AI · Justin Fu
 
-This is a customized adaptation of the [DDA500 portfolio template](https://github.com/languel/portfolio-cpai). It uses the template’s numbered assignment folders, briefs, Markdown rendering and copy controls, per-project and semester downloads, and original ZIP/link validation script. The design, gallery, media rendering and hosting stage are customized for Justin’s submissions. This repository has its own Git history.
+[Public portfolio](https://justin-fu-creative-practice.crookit.chatgpt.site/)
 
-## Edit and build
-1. Add approved work to the matching numbered folder under `assignments/`. Keep private material outside those folders. Each file there is included in the ZIP.
-2. Keep course requirements in `BRIEF.md`. Record the actual process, AI contributions, and credits in `PROCESS.md`. Update `projects.json` for titles, summaries, and primary links. Update the gallery list in `portfolio/build.py` when replacing media, and the design in `portfolio/styles.css`.
-3. Run `python3 portfolio/build.py`, then `python3 scripts/check_portfolio.py` and `python3 check.py`. Python 3.9+ is required. The last command also verifies staged output in dist.
-4. Open `index.html` or `portfolio/index.html`, or serve `dist/` with `python3 -m http.server 8000 --directory dist`. Commit the original submissions and generated portfolio pages and ZIPs.
-5. GitHub Pages is optional. If enabled with GitHub Actions, the included workflow stages and deploys dist. The public link above is hosted on ChatGPT Sites, which has a separate deployment.
+A collection of projects from Justin Fu’s DDA500 semester at Pratt Institute. The portfolio pairs the work with original files and notes about how it was made. Its structure is adapted from the [course portfolio template](https://github.com/languel/portfolio-cpai).
 
-## Project status
-Text includes the original essay PDF and process PDF. Separate class discussion notes were not supplied. Code links to Abstract Radio and its source. Image includes ten artworks and the prompt log. Video includes the original 30-second silent trailer and process sheet. World links to the Roblox experience and includes the submitted process sheet. A standalone Roblox export has not been provided. THOMAS is in progress and its ZIP contains documentation only. When ready, add its walkthrough, artist statement, approved archive, stills and instructions, then update the final page and its status.
+**Surviving the Singularity** — Justin Fu responds to Vernor Vinge’s account of the technological singularity. The essay considers what becomes of memory, cooperation, and empathy when human intelligence changes.
+
+**Abstract Radio** — Abstract Radio is Jenzi’s listening room. It pairs a personal artist page with three featured songs and a player that accepts YouTube and YouTube Music links.
+
+**Can AI Make Art?** — A loom weaves fragments of memory, a robot shapes light, and a gallery visitor casts a shadow that takes on a life of its own. Across ten images, Justin explores how an artist’s choices and a viewer’s experiences shape the meaning of an AI-generated image.
+
+**Frutiger Aero Map Trailer** — This silent Blender trailer presents a Frutiger Aero environment through camera movement, bright materials, and atmospheric lighting. The map is the subject of the film.
+
+**Hyper Roadster: Car Soccer** — Hyper Roadster brings rocket-powered car soccer to Roblox. Its arenas host 1v1 and 2v2 matches with boosting, drifting, aerial flips, and bot opponents.
+
+**THOMAS** — THOMAS is a desktop AI assistant in development. It uses Qwen models running locally to help with simple tasks on a computer.

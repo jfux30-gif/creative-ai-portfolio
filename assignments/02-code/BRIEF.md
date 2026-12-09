@@ -1,5 +1,3 @@
-# Code / Agent Workflows
+# Abstract Radio
 
-Pick a theme or idea and create a GitHub project. See how far you can develop it with the help of coding agents. Publish it to GitHub Pages.
-
-**Deliverables:** A link to the repository and a link to the deployed project.
+Abstract Radio is Jenzi’s listening room. It pairs a personal artist page with three featured songs and a player that accepts YouTube and YouTube Music links.

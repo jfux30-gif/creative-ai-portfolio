@@ -1,4 +1,4 @@
-"""Build the semester portfolio. Edit projects.json and dist/assignments, then run python3 build.py."""
+"""Static gallery and project archive builder."""
 from pathlib import Path
 from html import escape as e
 import json
@@ -62,7 +62,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  if (d/'process.webp').is_file(): original=f'<figure class="evidence">{thumb(pre+"process.webp",pre+"process.webp","Original process sheet for "+title)}<figcaption>Original process sheet · select to view full size</figcaption></figure>'
  if i==1:original=link(pre+'JustinF_VingeEssayProcess.pdf','Open original process PDF')
  body=f'<p class="kicker">DDA500 / {i:02} / {e(category)}</p><h1>{e(title)}</h1><p class="lede">{e(desc)}</p><section id="work"><h2>{e(heading)}</h2><p>{e(info)}</p>{media}<div class="buttons">'+''.join(link(url(v),label) for label,v in links)+'</div></section>'
- body+='<section>'+notes('Process',(d/'PROCESS.md').read_text())+original+'</section><section class="brief">'+notes('Assignment brief',(d/'BRIEF.md').read_text())+'</section>'
+ body+='<section>'+notes('Process',(d/'PROCESS.md').read_text())+original+'</section><section class="brief">'+notes('About the project',(d/'BRIEF.md').read_text())+'</section>'
  body+=link(archive,'Download '+('available notes' if i==6 else 'assignment materials')+' (.zip)')+' '+link('index.html#work','Back to the project index')
  (SITE/page).write_text(shell(title,'',body))
 package('semester',folders)
