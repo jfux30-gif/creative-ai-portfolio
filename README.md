@@ -1,4 +1,7 @@
 # Creative Practice with AI · Justin Fu
+
+[View the public portfolio](https://justin-fu-creative-practice.crookit.chatgpt.site/)
+
 DDA500, Fall 2026. An independent implementation of the six-entry semester structure in [the course template](https://github.com/languel/portfolio-cpai). The coursework and media come from Justin’s submissions. No template example work is included.
 
 ## Preview
@@ -13,5 +16,5 @@ Open dist/index.html, or run `python3 -m http.server 8000 --directory dist` and 
 ## Finish THOMAS
 Put approved stills, statement PDF, walkthrough MP4 and distributable project archive in dist/assignments/06-final. Update the final row in projects.json with verified Qwen version, tested tasks, instructions, process and links to the new files. Replace the in-progress label once ready. The builder currently suppresses the automatic materials ZIP for entry 6. Use an explicit link to the project archive. Add image or video elements to build.py if inline previews are wanted. Rebuild, check, and publish.
 
-## GitHub Pages
-Push this repository to main, enable GitHub Actions under Settings → Pages, and run Publish semester portfolio from Actions. The workflow builds and deploys dist. The .openai directory is hosting metadata for the separate private preview.
+## Optional GitHub Pages deployment
+Push this repository to main, enable GitHub Actions under Settings → Pages, and run Publish semester portfolio from Actions. The workflow builds and deploys dist. The current public website is hosted on ChatGPT Sites. Changes committed here do not automatically update that deployment.
