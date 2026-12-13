@@ -1,3 +1,3 @@
 # THOMAS
 
-THOMAS is a desktop AI assistant in development. It uses Qwen models running locally to help with simple tasks on a computer.
+THOMAS accepts spoken or typed requests to open apps, find files, and schedule reminders. Its interface switches between a full-screen window and a floating orb.

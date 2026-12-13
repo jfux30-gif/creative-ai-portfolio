@@ -40,7 +40,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  attachments=[(label,url(v)) for label,v in links]
  if i==3: attachments=[(f'Artwork {n:02}',pre+f'{n}.webp') for n in range(1,11)]+attachments
  direct=''.join('<li><a href="'+e(v)+'">'+e(label)+'</a></li>' for label,v in attachments)
- amts=['Essay and process PDFs','Listening room and source','10 artworks and process sheet','Trailer and process sheet','Roblox game and process sheet','Final project in development']
+ amts=['Essay and process PDFs','Listening room and source','10 artworks and process sheet','Trailer and process sheet','Roblox game and process sheet','Windows app']
  media=''
  strip=''
  if i==1:
@@ -54,7 +54,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
   media=f'<video controls playsinline preload="metadata" poster="{pre}poster.jpg" src="{pre}Map_FrutigerAero_Trailer.mp4"></video>'
   strip=thumb(page+'#work',pre+'poster.jpg','Watch the Frutiger Aero trailer')
  if i==5:strip=thumb(pre+'process.webp',pre+'process.webp','Open the original Hyper Roadster project sheet')
- tag='<span class="status">In progress</span>' if i==6 else ''
+
  if i==1:
   visual=f'<a class="preview paper" href="{url(links[0][1])}"><small>Justin Fu · Essay excerpt</small><b>{e(essay[0])}</b><p>{e(essay[1])}</p></a>'
  elif i==2:
@@ -66,7 +66,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  elif i==5:
   visual=f'<a class="preview game-sheet" href="{pre}process.webp">{img(pre+"process.webp","Justin’s original Hyper Roadster project presentation")}</a>'
  else:
-  visual=f'<a class="preview final-print" href="{page}"><span>Final project · In progress</span><b>THOMAS</b><small>Local desktop assistant</small></a>'
+  visual=f'<a class="preview final-print" href="{page}"><span>Final project · Windows</span><b>THOMAS</b><small>Local desktop assistant</small></a>'
  cards+=f'<article class="project-pair">{visual}<div class="project-info"><p class="kicker">{i:02} / {e(category)}</p><h3>{e(title)}</h3><p>{e(desc)}</p>{link(page,"Open project")}'
  if attachments: cards+=f'<div class="files"><strong>{amts[i-1]}</strong><ul class="assets">{direct}</ul></div>'
  cards+='</div></article>'
@@ -75,7 +75,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  if i==1:original=link(pre+'JustinF_VingeEssayProcess.pdf','Open original process PDF')
  body=f'<p class="kicker">DDA500 / {i:02} / {e(category)}</p><h1>{e(title)}</h1><p class="lede">{e(desc)}</p><section id="work"><h2>{e(heading)}</h2><p>{e(info)}</p>{media}<div class="buttons">'+''.join(link(url(v),label) for label,v in links)+'</div></section>'
  body+='<section>'+notes('Process',(d/'PROCESS.md').read_text())+original+'</section><section class="brief">'+notes('About the project',(d/'BRIEF.md').read_text())+'</section>'
- body+=link(archive,'Download '+('available notes' if i==6 else 'assignment materials')+' (.zip)')+' '+link('index.html#work','Back to the project index')
+ body+=link(archive,'Download '+('app and project notes' if i==6 else 'assignment materials')+' (.zip)')+' '+link('index.html#work','Back to the project index')
  (SITE/page).write_text(shell(title,'',body))
 package('semester',folders)
 body='''<div class="mast"><span>Pratt Institute · Digital Arts</span><span>DDA500 / Fall 2026</span></div><div class="hero"><div class="intro"><p class="kicker">Justin Fu’s semester portfolio</p><h1>Creative<br>Practice <em>with AI</em></h1><p class="lede">Writing, images, moving pictures, and playable worlds. Six projects from a semester at Pratt.</p></div><a class="cover" href="image.html"><figure><img src="../assignments/03-image/9.webp" width="1672" height="941" style="aspect-ratio:auto;height:auto" alt="A robot shapes a golden sculpture among teal towers, with a microphone, record, and open sketchbook in the foreground."><figcaption><span>From <i>Can AI Make Art?</i></span><strong>View series</strong></figcaption></figure></a></div><section id="work"><div class="indexhead"><h2>Work &amp; files</h2><span>Projects 01–06</span></div><div class="index">'''+cards+'</div></section>'+link('deliverables/justin-fu-semester.zip','Download all available materials (.zip)')

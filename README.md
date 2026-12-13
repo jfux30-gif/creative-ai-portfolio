@@ -14,4 +14,4 @@ A collection of projects from Justin Fu’s DDA500 semester at Pratt Institute. 
 
 **Hyper Roadster: Car Soccer** — Hyper Roadster brings rocket-powered car soccer to Roblox. Its arenas host 1v1 and 2v2 matches with boosting, drifting, aerial flips, and bot opponents.
 
-**THOMAS** — THOMAS is a desktop AI assistant in development. It uses Qwen models running locally to help with simple tasks on a computer.
+**THOMAS** — A Windows desktop assistant that responds to voice and typed requests using local Qwen models. [Download the Windows app](https://justin-fu-creative-practice.crookit.chatgpt.site/assignments/06-final/THOMAS.zip)

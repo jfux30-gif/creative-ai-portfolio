@@ -92,12 +92,17 @@
   ],
   [
     "06-final",
-    "Final · In progress",
+    "Final",
     "THOMAS",
-    "A local desktop AI assistant for simple tasks on your computer.",
-    "Justin is developing THOMAS with locally running Qwen models.",
-    "Project in development",
-    "THOMAS is currently in development.",
-    []
+    "A Windows desktop assistant that responds to voice and typed requests using local Qwen models.",
+    "THOMAS uses Ollama to run Qwen locally. The installer selects a model based on the computer’s hardware.",
+    "THOMAS for Windows",
+    "The ZIP contains the Windows launcher and app files. Windows 10 or 11, a microphone, and about 12 GB of free space are required. First-time setup downloads approximately 4–9 GB of models and voice files.",
+    [
+      [
+        "Download THOMAS for Windows (.zip)",
+        "THOMAS.zip"
+      ]
+    ]
   ]
 ]
