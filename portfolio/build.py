@@ -10,7 +10,10 @@ root=SITE.parent
 out=root/'dist'
 PROJECTS=json.loads((root/'projects.json').read_text())
 alts=['A loom weaves photographs, letters, and sheet music into a sunset tapestry.','A purple collage brings microphones, vinyl, a radio, and a sketchbook together.','A viewer faces a printed abstract work as a memory appears in their shadow.','A clay vessel and a translucent geometric vessel share a sunlit table.','A robot shapes a luminous spiral near an open sketchbook.','Light streams from notebook drawings into a glass chamber.','A figure touches a glass sphere above a reflected memory.','A small robot tends a glowing sculpture in a misty teal chamber.','A painted robot chamber with a microphone, record, and sketchbook.','Golden light reflects in water beneath monumental teal towers.']
-def link(url,label): return f'<a class="button" href="{e(url,quote=True)}">{e(label)}</a>'
+def link(url,label,button=True):
+ attrs=' class="button"' if button else ''
+ if url.endswith('ThomasAssistant_Trailer.mp4'): attrs+=' download'
+ return f'<a{attrs} href="{e(url,quote=True)}">{e(label)}</a>'
 def img(src,alt): return f'<img src="{src}" alt="{e(alt,quote=True)}" loading="lazy">'
 def shell(title,prefix,body):
  return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} · Justin Fu</title><script src="{prefix}copy.js" defer></script><link rel="stylesheet" href="{prefix}styles.css"><body><a class="skip" href="#content">Skip to content</a><header><a href="{prefix}index.html"><b class="mark" aria-hidden="true">jf</b> Justin Fu</a><a href="{prefix}index.html#work">Browse projects</a></header><main id="content">{body}</main><footer>Justin Fu <span>DDA500 · Fall 2026</span></footer></body></html>'''
@@ -39,8 +42,8 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  archive=package(name,[d])
  attachments=[(label,url(v)) for label,v in links]
  if i==3: attachments=[(f'Artwork {n:02}',pre+f'{n}.webp') for n in range(1,11)]+attachments
- direct=''.join('<li><a href="'+e(v)+'">'+e(label)+'</a></li>' for label,v in attachments)
- amts=['Essay and process PDFs','Listening room and source','10 artworks and process sheet','Trailer and process sheet','Roblox game and process sheet','Windows app']
+ direct=''.join('<li>'+link(v,label,False)+'</li>' for label,v in attachments)
+ amts=['Essay and process PDFs','Listening room and source','10 artworks and process sheet','Trailer and process sheet','Roblox game and process sheet','Windows app and trailer']
  media=''
  strip=''
  if i==1:
@@ -66,7 +69,8 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  elif i==5:
   visual=f'<a class="preview game-sheet" href="{pre}process.webp">{img(pre+"process.webp","Justin’s original Hyper Roadster project presentation")}</a>'
  else:
-  visual=f'<a class="preview final-print" href="{page}"><span>Final project · Windows</span><b>THOMAS</b><small>Local desktop assistant</small></a>'
+  visual=f'<video class="preview film" controls playsinline preload="none" aria-label="THOMAS trailer" poster="{pre}trailer-poster.jpg" src="{pre}ThomasAssistant_Trailer.mp4"></video>'
+  media=visual.replace('class="preview film" ', '').replace('preload="none"', 'preload="metadata"')
  cards+=f'<article class="project-pair">{visual}<div class="project-info"><p class="kicker">{i:02} / {e(category)}</p><h3>{e(title)}</h3><p>{e(desc)}</p>{link(page,"Open project")}'
  if attachments: cards+=f'<div class="files"><strong>{amts[i-1]}</strong><ul class="assets">{direct}</ul></div>'
  cards+='</div></article>'
@@ -75,7 +79,7 @@ for i,(slug,category,title,desc,summary,heading,info,links) in enumerate(PROJECT
  if i==1:original=link(pre+'JustinF_VingeEssayProcess.pdf','Open original process PDF')
  body=f'<p class="kicker">DDA500 / {i:02} / {e(category)}</p><h1>{e(title)}</h1><p class="lede">{e(desc)}</p><section id="work"><h2>{e(heading)}</h2><p>{e(info)}</p>{media}<div class="buttons">'+''.join(link(url(v),label) for label,v in links)+'</div></section>'
  body+='<section>'+notes('Process',(d/'PROCESS.md').read_text())+original+'</section><section class="brief">'+notes('About the project',(d/'BRIEF.md').read_text())+'</section>'
- body+=link(archive,'Download '+('app and project notes' if i==6 else 'assignment materials')+' (.zip)')+' '+link('index.html#work','Back to the project index')
+ body+=link(archive,'Download '+('app, trailer and project notes' if i==6 else 'assignment materials')+' (.zip)')+' '+link('index.html#work','Back to the project index')
  (SITE/page).write_text(shell(title,'',body))
 package('semester',folders)
 body='''<div class="mast"><span>Pratt Institute · Digital Arts</span><span>DDA500 / Fall 2026</span></div><div class="hero"><div class="intro"><p class="kicker">Justin Fu’s semester portfolio</p><h1>Creative<br>Practice <em>with AI</em></h1><p class="lede">Writing, images, moving pictures, and playable worlds. Six projects from a semester at Pratt.</p></div><a class="cover" href="image.html"><figure><img src="../assignments/03-image/9.webp" width="1672" height="941" style="aspect-ratio:auto;height:auto" alt="A robot shapes a golden sculpture among teal towers, with a microphone, record, and open sketchbook in the foreground."><figcaption><span>From <i>Can AI Make Art?</i></span><strong>View series</strong></figcaption></figure></a></div><section id="work"><div class="indexhead"><h2>Work &amp; files</h2><span>Projects 01–06</span></div><div class="index">'''+cards+'</div></section>'+link('deliverables/justin-fu-semester.zip','Download all available materials (.zip)')
