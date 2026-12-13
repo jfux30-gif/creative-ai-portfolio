@@ -25,6 +25,8 @@ def package(name,folders):
  with ZipFile(target,'w') as z:
   for d in folders:
    for f in sorted(d.rglob('*')):
+    # The original Windows package already contains the expanded THOMAS tree.
+    if d.name=='06-final' and f.relative_to(d).parts[0]=='THOMAS': continue
     if f.is_file() and not any(x.startswith('.') for x in f.relative_to(d).parts):
      item=ZipInfo(f.relative_to(root/'assignments').as_posix(),(2026,1,1,0,0,0))
      z.writestr(item,f.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=5)

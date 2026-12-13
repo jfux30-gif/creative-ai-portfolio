@@ -1,0 +1,48 @@
+THOMAS
+======
+
+The only thing you ever need to open is  THOMAS.exe  (the one with the glowing orb icon).
+The "app" folder holds everything else. You don't need to open it.
+
+What you need
+- A Windows 10 or 11 PC, a microphone, and about 12 GB of free space.
+- An internet connection for the first setup (it downloads THOMAS's voice and brain, about 4 to 9 GB).
+- A graphics card helps a lot (NVIDIA or AMD). Setup checks yours and picks the brain that fits.
+  Without one, THOMAS still works, just slower.
+
+Install (one time, 15 to 30 minutes)
+1. Unzip first: right-click THOMAS.zip > Extract All, and put it somewhere it can stay, for example Documents.
+   (Don't run it from inside the zip.)
+2. Double-click  THOMAS.exe.
+   - If Windows says "Windows protected your PC", click "More info", then "Run anyway". It shows that for
+     any program that isn't from a big company.
+   - The first time, a window opens and installs everything THOMAS needs, skipping anything you already
+     have: Python, Ollama, the Windows parts for his window, voice, hearing and screen reading, then his
+     voice and the brain that fits your graphics card. Leave the window open. If Windows asks for
+     permission, click Yes.
+   - Ollama (the program that runs his brain) may pop up its own window or a llama icon near the clock.
+     You can close that window; THOMAS starts Ollama by himself when he needs it.
+   - At the end it checks every ability and lists it: [ok] works, [!!] needs fixing (it says how),
+     [--] an optional extra you haven't set up (Gmail, Discord), which is fine.
+3. When it's done, THOMAS starts by himself, and there's a THOMAS shortcut on your desktop for next time.
+   After that, THOMAS.exe (or the desktop shortcut) just starts him.
+
+First start
+- THOMAS asks what to call you. Just say your name (or "call me boss", whatever you like). He remembers it.
+- Talk to him by saying "Thomas" first, or type into the box at the bottom.
+- Say "go to the top right" to shrink him into a small orb; double-click the orb to bring him back.
+
+Optional: your Gmail and Google Calendar
+- Say "Thomas, help me set up my email." He walks you through it step by step (free, about 5 minutes,
+  in your own Google account). Google asks you to sign in again about once a week; he'll tell you.
+
+Your stuff stays on your PC
+- What he remembers about you is kept in the app folder (personal.json, memory.json) and never sent anywhere.
+- The brain, the listening and the voice run on your own computer. Web searches, weather and YouTube use the
+  internet like your browser does.
+
+If something goes wrong
+- In the app folder, run start.bat: it shows any error messages in a window.
+- If the install stopped partway, just double-click THOMAS.exe again: it picks up where it left off.
+- Running app\Install THOMAS.bat again is always safe; it only fixes what's missing.
+- To re-check everything later: in the app folder, run  .venv\Scripts\python.exe check_install.py

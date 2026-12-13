@@ -31,6 +31,11 @@ class LinkCheck(HTMLParser):
 
 def check(root):
     pages = [root / "index.html", *root.glob("portfolio/*.html"), *root.glob("assignments/**/*.html")]
+    final = root / 'assignments/06-final'
+    with ZipFile(final/'THOMAS.zip') as app:
+        for entry in app.infolist():
+            if not entry.is_dir() and (final/'THOMAS'/entry.filename).read_bytes() != app.read(entry):
+                raise ValueError(f"THOMAS package mismatch: {entry.filename}")
     archives = set()
     for page in pages:
         parser = LinkCheck(root, page)
@@ -48,6 +53,21 @@ def check(root):
                     raise ValueError(f"{archive.name}: missing source for {name}")
                 if bundle.read(name) != source.read_bytes():
                     raise ValueError(f"{archive.name}: stale entry {name}")
+    semester = root / 'portfolio/deliverables/justin-fu-semester.zip'
+    if semester.exists():
+        with ZipFile(semester) as combined:
+            members = set()
+            for project in sorted((root/'assignments').glob('[0-9][0-9]-*')):
+                slug = project.name.split('-',1)[1]
+                with ZipFile(semester.with_name('justin-fu-'+slug+'.zip')) as single:
+                    expected = {str(f.relative_to(root/'assignments')) for f in project.rglob('*')
+                                if f.is_file() and f != project/'index.html'
+                                and 'THOMAS' not in f.parts and not any(n.startswith('.') for n in f.relative_to(project).parts)}
+                    if set(single.namelist()) != expected:
+                        raise ValueError(f"Missing or extra files in {slug} archive")
+                    members.update(expected)
+            if set(combined.namelist()) != members:
+                raise ValueError("Semester archive differs from project archives")
     print(f"Checked {len(pages)} HTML pages and {len(archives)} deliverable ZIPs.")
 
 

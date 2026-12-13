@@ -1,0 +1,410 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>THOMAS</title>
+<style>
+  html,body{margin:0;height:100%;background:#030100;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#ffb347;user-select:none}
+  body.full{background:#030100}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  .hud{position:fixed;z-index:3;pointer-events:none;font:11px Consolas,monospace;letter-spacing:.2em;color:rgba(255,170,80,.5)}
+  #tl{top:30px;left:40px}
+  #tl .name{font:200 26px "Segoe UI",sans-serif;letter-spacing:.62em;color:#ffc56e;text-shadow:0 0 16px rgba(255,140,0,.75),0 0 2px #ffcf8a}
+  #tl .sub{margin-top:4px;color:rgba(255,170,80,.38);letter-spacing:.32em}
+  #tl .rule{width:230px;height:1px;margin:12px 0 10px;background:linear-gradient(90deg,rgba(255,160,50,.7),rgba(255,160,50,0))}
+  #tl .row{margin-top:5px;white-space:nowrap}
+  #tl .row b{font-weight:normal;color:#ffc56e}
+  #act{margin-top:12px;color:#ffd08a;opacity:0;transition:opacity .35s}
+  #act.on{opacity:1}
+  #tr{top:56px;right:40px;text-align:right}
+  #clock{font:200 40px "Segoe UI",sans-serif;letter-spacing:.1em;color:#ffc56e;text-shadow:0 0 14px rgba(255,140,0,.6)}
+  #date{margin-top:2px;color:rgba(255,170,80,.45)}
+  #controls{position:fixed;top:16px;right:18px;display:flex;gap:6px;z-index:6}
+  #controls button,#mini button{width:30px;height:24px;background:rgba(255,140,0,.06);border:1px solid rgba(255,160,40,.35);color:#ffb347;cursor:pointer;font:13px Consolas,monospace;padding:0}
+  #controls button:hover,#mini button:hover{background:rgba(255,140,0,.3)}
+  #you{position:fixed;left:50%;bottom:156px;transform:translateX(-50%);width:min(680px,88vw);text-align:center;font-size:13px;color:rgba(255,200,140,.5);letter-spacing:.05em;z-index:3}
+  #say{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(760px,90vw);text-align:center;font-size:19px;font-weight:300;letter-spacing:.04em;
+       text-shadow:0 0 14px #ff8a00;min-height:50px;max-height:120px;overflow:hidden;color:#ffd59a;z-index:3}
+  #bar{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:8px;width:min(720px,92vw);z-index:4}
+  #bar input{flex:1;background:rgba(255,140,0,.05);border:1px solid rgba(255,160,40,.38);color:#ffd08a;padding:11px 14px;font:inherit;outline:none;
+       clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  #bar input:focus{border-color:rgba(255,180,70,.8);background:rgba(255,140,0,.09)}
+  #bar input::placeholder{color:rgba(255,180,90,.4)}
+  #bar button{background:rgba(255,140,0,.12);border:1px solid rgba(255,160,40,.55);color:#ffc46b;padding:0 16px;font:inherit;cursor:pointer;letter-spacing:.14em;
+       clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  #bar button:hover{background:rgba(255,140,0,.3)}
+  #mic.off{opacity:.4;text-decoration:line-through}
+  #bar button.lit{background:rgba(255,150,20,.42);color:#fff1d2;border-color:rgba(255,200,110,.95);box-shadow:0 0 14px rgba(255,140,0,.35)}
+  #auto.off{opacity:.4;text-decoration:line-through}
+  #bar button.busy{opacity:.6;cursor:progress}
+  #mini{position:fixed;top:5%;left:50%;transform:translateX(-50%);display:none;gap:5px;z-index:6;opacity:0;transition:opacity .2s}
+  #mini button{width:24px;height:20px;font-size:11px;background:rgba(20,8,0,.7)}
+  body.compact .hud,body.compact #you,body.compact #say,body.compact #bar,body.compact #controls{display:none}
+  body.compact #mini{display:flex}
+  body.compact:hover #mini{opacity:1}
+  body.icon{background:transparent}body.icon .hud,body.icon #you,body.icon #say,body.icon #bar,body.icon #controls,body.icon #mini{display:none!important}
+</style>
+</head>
+<body class="full">
+<canvas id="c"></canvas>
+<div class="hud" id="tl">
+  <div class="name">THOMAS</div>
+  <div class="sub" id="owner">PERSONAL INTELLIGENCE</div>
+  <div class="rule"></div>
+  <div class="row">STATE&nbsp;&nbsp;<b id="st">IDLE</b></div>
+  <div class="row" id="status"></div>
+  <div class="row" id="fps"></div>
+  <div id="act">› EXECUTING</div>
+</div>
+<div class="hud" id="tr"><div id="clock"></div><div id="date"></div></div>
+<div id="controls"><button id="fs" title="Shrink to orb (F11)">⛶</button><button id="min" title="Minimise">–</button><button id="x" title="Close THOMAS">×</button></div>
+<div id="mini"><button id="mfs" title="Full screen">⛶</button><button id="mx" title="Close THOMAS">×</button></div>
+<div id="you"></div>
+<div id="say">Starting up…</div>
+<form id="bar"><input id="q" autocomplete="off" placeholder="Speak, or type to THOMAS…"><button type="button" id="game" title="Game mode: lighter brain so games run smooth">GAME</button><button type="button" id="auto" title="Auto game mode: switch on by itself when a game is running">AUTO</button><button type="button" id="mic">MIC</button><button>SEND</button></form>
+
+<script>
+"use strict";
+window.onerror=(m,s,l)=>{document.getElementById('say').textContent='UI error: '+m+' @'+l};
+const Q=new URLSearchParams(location.search),ICON=Q.has('icon');
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const DPR=Math.min(devicePixelRatio||1,1.5);
+const bc=document.createElement('canvas'),bx=bc.getContext('2d');   // bloom buffer
+let W=0,H=0,compact=false,state='idle',amp=0,spin=1,t=0,last=performance.now(),listening=false;
+let env=null,envStart=0,envMs=33;
+const orb={x:0,y:0,r:100};
+const rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
+
+function layout(){W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  bc.width=Math.max(1,cv.width>>2);bc.height=Math.max(1,cv.height>>2)}
+function target(){return ICON?{x:W/2,y:H/2,r:Math.min(W,H)*.4}:compact?{x:W/2,y:H/2,r:Math.min(W,H)*.27}:{x:W/2,y:H/2-H*.035,r:Math.min(W,H)*.235}}
+
+// ------------------------------------------------------------------ sprites
+function sprite(stops,n=128){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(const[o,col]of stops)gr.addColorStop(o,col);g.fillStyle=gr;g.fillRect(0,0,n,n);return c}
+const GLOW=sprite([[0,'rgba(255,240,200,1)'],[.1,'rgba(255,175,70,.9)'],[.32,'rgba(255,110,10,.3)'],[1,'rgba(255,80,0,0)']]);
+const BOKEH=sprite([[0,'rgba(255,135,30,.3)'],[.55,'rgba(255,120,20,.16)'],[1,'rgba(255,100,10,0)']]);
+const SOFT=sprite([[0,'rgba(255,150,45,.55)'],[.5,'rgba(255,115,15,.24)'],[1,'rgba(255,90,0,0)']]);
+const COOL=sprite([[0,'rgba(110,160,190,.22)'],[.82,'rgba(130,185,215,.3)'],[1,'rgba(110,160,190,0)']]);
+const HAZE=sprite([[0,'rgba(255,110,10,.34)'],[.4,'rgba(190,65,0,.14)'],[.75,'rgba(90,25,0,.05)'],[1,'rgba(0,0,0,0)']],256);
+
+// ------------------------------------------------------------------ geometry (unit sphere, built once)
+const sph=(lat,lon,r)=>[r*Math.cos(lat)*Math.sin(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.cos(lon)];
+function tilt(p,a,b){const[x,y,z]=p,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const y1=y*ca-z*sa,z1=y*sa+z*ca;return[x*cb+z1*sb,y1,-x*sb+z1*cb]}
+const layer=(w,a)=>({w,a,polys:[]});
+const FRAME=layer(.7,.55),FRAG=layer(1.0,.7),THICK=layer(2.6,.4),TRACE=layer(.75,.95),INNER=layer(.8,.5);
+const poly=(L,pts)=>L.polys.push(new Float32Array(pts.flat()));
+
+function ringPoints(a,b,r,from,len,n){const out=[];for(let i=0;i<=n;i++){const u=from+len*i/n;out.push(tilt([Math.cos(u)*r,Math.sin(u)*r,0],a,b))}return out}
+function dashedRing(L,a,b,r,gapChance){let u=Math.random()*TAU;const end=u+TAU;
+  while(u<end){const len=Math.min(end-u,rnd(.25,1.6));if(Math.random()>gapChance)poly(L,ringPoints(a,b,r,u,len,Math.ceil(len*28)));u+=len+rnd(.04,.35)}}
+// great circles at random tilts + latitude bands
+for(let i=0;i<7;i++)dashedRing(FRAME,rnd(-1.4,1.4),rnd(0,Math.PI),rnd(.99,1.02),.25);
+for(const lat of[-1.05,-.62,-.22,.22,.62,1.05]){const r=Math.cos(lat);let u=Math.random()*TAU,end=u+TAU;
+  while(u<end){const len=Math.min(end-u,rnd(.3,1.4));if(Math.random()>.3){const pts=[];const n=Math.ceil(len*24);
+    for(let k=0;k<=n;k++){const v=u+len*k/n;pts.push([r*Math.sin(v),Math.sin(lat),r*Math.cos(v)])}poly(FRAME,pts)}u+=len+rnd(.05,.4)}}
+// broken arc fragments wrapping the sphere
+for(let i=0;i<200;i++){const len=rnd(.04,.5);poly(FRAG,ringPoints(rnd(-1.5,1.5),rnd(0,Math.PI),rnd(.95,1.09),rnd(0,TAU),len,Math.ceil(len*30)+1))}
+for(let i=0;i<34;i++){const len=rnd(.08,.5);poly(THICK,ringPoints(rnd(-1.5,1.5),rnd(0,Math.PI),rnd(1.0,1.06),rnd(0,TAU),len,Math.ceil(len*30)+1))}
+// inner shell
+for(let i=0;i<5;i++)dashedRing(INNER,rnd(-1.4,1.4),rnd(0,Math.PI),rnd(.5,.6),.35);
+for(let i=0;i<60;i++){const len=rnd(.1,.7);poly(INNER,ringPoints(rnd(-1.5,1.5),rnd(0,Math.PI),rnd(.42,.66),rnd(0,TAU),len,Math.ceil(len*24)+1))}
+// circuit traces: right-angle and 45° steps across the surface, ending in pads
+const TRACES=[],NODES=[];
+for(let i=0;i<210;i++){let lat=rnd(-1.2,1.2),lon=rnd(0,TAU);const r=1.004,pts=[sph(lat,lon,r)];let dir=Math.random()*4|0;
+  const steps=3+(Math.random()*7|0);
+  for(let s=0;s<steps;s++){if(Math.random()<.55)dir=(dir+(Math.random()<.5?1:3))%4;
+    const diag=Math.random()<.15,len=rnd(.025,.095),n=3;
+    const dl=[0,1,0,-1][dir],dn=[1,0,-1,0][dir];
+    for(let k=1;k<=n;k++){const la=lat+(dl+(diag?dn*.7:0))*len*k/n,lo=lon+(dn+(diag?dl*.7:0))*len*k/n/Math.max(.35,Math.cos(lat));pts.push(sph(la,lo,r))}
+    lat+=(dl+(diag?dn*.7:0))*len;lon+=(dn+(diag?dl*.7:0))*len/Math.max(.35,Math.cos(lat));lat=Math.max(-1.35,Math.min(1.35,lat))}
+  poly(TRACE,pts);NODES.push(pts[pts.length-1]);if(Math.random()<.5)NODES.push(pts[0]);
+  TRACES.push({pts,phase:Math.random()*3,speed:rnd(.25,.7),live:Math.random()<.55})}
+// little chips on the surface
+for(let i=0;i<22;i++){const lat=rnd(-1,1),lon=rnd(0,TAU),a=rnd(.02,.05),b=rnd(.015,.03),c=Math.max(.4,Math.cos(lat));
+  poly(TRACE,[sph(lat-b,lon-a/c,1.004),sph(lat-b,lon+a/c,1.004),sph(lat+b,lon+a/c,1.004),sph(lat+b,lon-a/c,1.004),sph(lat-b,lon-a/c,1.004)])}
+// spokes radiating from the core
+const SPOKES=[];for(let i=0;i<30;i++){const d=sph(Math.asin(rnd(-1,1)),rnd(0,TAU),1);SPOKES.push({d,r0:rnd(.06,.22),r1:rnd(1,2.3),a:rnd(.45,1)})}
+// sparks: mostly on the shell, some floating inside/outside
+const SPARK=[];for(let i=0;i<1100;i++){const shell=Math.random()<.66,r=shell?rnd(.965,1.045):.15+Math.cbrt(Math.random())*1.2;
+  const p=sph(Math.asin(rnd(-1,1)),rnd(0,TAU),r);SPARK.push({x:p[0],y:p[1],z:p[2],s:rnd(.6,2.3),ph:rnd(0,TAU),f:rnd(.6,3)})}
+// bokeh orbiting the sphere
+const BOK=[];for(let i=0;i<30;i++){const p=sph(Math.asin(rnd(-1,1)),rnd(0,TAU),rnd(.3,1.75));BOK.push({x:p[0],y:p[1],z:p[2],s:rnd(.03,.12),a:rnd(.15,.4),soft:Math.random()<.35})}
+// screen-space bokeh: big foreground blurs and dim background lights
+const FG=[],BG=[];
+for(let i=0;i<0;i++)FG.push({x:Math.random(),y:Math.random(),s:rnd(.05,.17),a:rnd(.05,.12),vx:rnd(-.004,.004),vy:rnd(-.003,.003)});
+for(let i=0;i<30;i++)BG.push({x:Math.random(),y:Math.random(),s:rnd(.008,.03),a:rnd(.015,.045),cool:Math.random()<.1,ph:rnd(0,TAU)});
+// gyroscope rings inside
+const GYRO=[{r:.7,a:.5,b:0,va:.11,vb:.07,ph:0,vp:.5,w:1.6},{r:.56,a:-.9,b:1,va:-.08,vb:.13,ph:1,vp:-.8,w:1.3},{r:.43,a:1.3,b:2,va:.15,vb:-.1,ph:2,vp:1.1,w:1.1}];
+for(const g of GYRO){g.dash=[];let u=0;while(u<TAU-.2){const len=rnd(.2,1.1);g.dash.push([u,Math.min(len,TAU-u-.1)]);u+=len+rnd(.08,.3)}}
+
+// big orbital rings around him, each tilted and turning on its own, with glowing satellites
+const ORBITS=[];
+for(let i=0;i<6;i++){const o={r:[1.24,1.34,1.46,1.56,1.4,1.62][i],a:rnd(-1.25,1.25),b:rnd(0,Math.PI),
+  va:rnd(.02,.07)*(Math.random()<.5?-1:1),vb:rnd(.05,.13)*(Math.random()<.5?-1:1),ph:rnd(0,TAU),
+  vp:rnd(.18,.5)*(Math.random()<.5?-1:1),w:[2.2,1.1,2.8,1,1.5,1.2][i],dash:[],sats:[]};
+  let u=0;while(u<TAU-.15){const len=rnd(.35,1.9);o.dash.push([u,Math.min(len,TAU-u-.08)]);u+=len+rnd(.05,.28)}
+  const ns=1+(Math.random()*3|0);for(let k=0;k<ns;k++)o.sats.push(rnd(0,TAU));
+  ORBITS.push(o)}
+// a thin tilted disk of drifting particles (inner ones orbit faster)
+const HALO=[];for(let i=0;i<900;i++){const r=1.12+Math.pow(Math.random(),1.6)*.62;
+  HALO.push({r,u:rnd(0,TAU),y:rnd(-.025,.025)*r,w:.35/Math.pow(r,1.5),s:rnd(.6,2),ph:rnd(0,TAU)})}
+
+// ------------------------------------------------------------------ projection
+let R=100,X=0,Y=0,cy=1,sy=0,cx=1,sx=0,PX=0,PY=0,PZ=0;const F=3.4;
+function setRot(ay,ax){cy=Math.cos(ay);sy=Math.sin(ay);cx=Math.cos(ax);sx=Math.sin(ax)}
+function P3(x,y,z){const x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cx-z1*sx,z2=y*sx+z1*cx,s=F/(F-z2);PX=X+x1*s*R;PY=Y+y1*s*R;PZ=z2}
+
+const NB=6;
+// rich orange: back of the scene deep red-orange, front hot gold
+const oc=(d,a)=>`rgba(255,${100+d*95|0},${10+d*55|0},${a>1?1:a})`;
+function bins(){const b=[];for(let i=0;i<NB;i++)b.push(new Path2D());return b}
+const binOf=z=>Math.min(NB-1,Math.max(0,((z+1)/2*NB)|0));
+const behind=()=>PZ<0&&(PX-X)*(PX-X)+(PY-Y)*(PY-Y)<R*R*.98;      // point is behind the sphere's body
+const binOcc=z=>behind()?0:Math.min(NB-1,Math.max(1,((z+1)/2*NB)|0));
+function drawLayer(L,bright){
+  const B=bins();
+  for(const p of L.polys){P3(p[0],p[1],p[2]);let px=PX,py=PY,pz=PZ;
+    for(let i=3;i<p.length;i+=3){P3(p[i],p[i+1],p[i+2]);const b=B[binOf((pz+PZ)/2)];b.moveTo(px,py);b.lineTo(PX,PY);px=PX;py=PY;pz=PZ}}
+  const k=R/240;
+  for(let i=0;i<NB;i++){const d=(i+.5)/NB;
+    ctx.strokeStyle=oc(d,L.a*bright*(.1+.9*d*d));
+    ctx.lineWidth=Math.max(.5,L.w*k*(.5+.8*d));ctx.stroke(B[i])}
+}
+
+function voiceAmp(){
+  if(state!=='speak')return state==='think'?.22+.08*Math.sin(t*5):(listening?.1:0);
+  if(env){const i=Math.floor((performance.now()-envStart)/envMs);return i<env.length?env[i]:0}
+  return .45+.55*Math.abs(Math.sin(t*11)*Math.sin(t*6.7+1));
+}
+
+// ------------------------------------------------------------------ frame
+let ay=0,axv0=-.34;
+let fpsN=0,fpsT=performance.now();
+let maxFps=60,lastFrame=0,shown=true;
+// Busy (listening, thinking, speaking) = full frame rate; idle = 30 fps (the motion is slow then anyway);
+// unseen (minimised, covered, another desktop) = no drawing at all, just a cheap check twice a second.
+function fpsNow(){const busy=state!=='idle'||listening||amp>.02;return Math.min(maxFps,busy?60:30)}
+function draw(now){
+  if(!shown){setTimeout(()=>requestAnimationFrame(draw),500);return}
+  if(now-lastFrame<1000/fpsNow()-1){requestAnimationFrame(draw);return}lastFrame=now;
+  try{drawFrameSafe(now)}catch(e){console.error(e)}if(!ICON||t<3)requestAnimationFrame(draw)}
+function drawFrameSafe(now){
+  fpsN++;if(now-fpsT>2000){const el=document.getElementById('fps');if(el)el.textContent='RENDER  '+Math.round(fpsN*1000/(now-fpsT))+' FPS';fpsN=0;fpsT=now}
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000||0));last=Math.max(last,now);t+=dt;
+  amp+=(voiceAmp()-amp)*Math.min(1,dt*20);
+  spin+=((state==='think'?3.6:state==='speak'?1.5:1)-spin)*Math.min(1,dt*3);
+  const tg=target(),e=Math.min(1,dt*7);orb.x+=(tg.x-orb.x)*e;orb.y+=(tg.y-orb.y)*e;orb.r+=(tg.r-orb.r)*e;
+  const boot=ICON?1:1-Math.pow(1-Math.min(1,t/1.8),3);
+  ay+=dt*.085*spin;const axv=-.34+.11*Math.sin(t*.17);axv0=axv;setRot(ay,axv);
+  R=orb.r*(.25+.75*boot)*(1+amp*.045);X=orb.x;Y=orb.y;
+  const bright=(.8+amp*.35+(listening?.08:0))*boot*(compact?.8:1);
+
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(ICON)ctx.clearRect(0,0,W,H);else{ctx.fillStyle='#050100';ctx.fillRect(0,0,W,H)}
+  ctx.globalCompositeOperation='lighter';
+  const m=Math.min(W,H);
+  if(!compact&&!ICON){
+    for(const b of BG){const s=b.s*m,a=b.a*(.75+.25*Math.sin(t*.5+b.ph));ctx.globalAlpha=a;ctx.drawImage(b.cool?COOL:BOKEH,b.x*W-s/2,b.y*H-s/2,s,s)}
+    ctx.globalAlpha=.75;let hs=R*7.5;ctx.drawImage(HAZE,X-hs/2,Y-hs/2,hs,hs);
+    ctx.globalAlpha=1;hs=R*4.4;ctx.drawImage(HAZE,X-hs/2,Y-hs/2,hs,hs);
+  }else{ctx.globalAlpha=1;const hs=R*3.8;ctx.drawImage(HAZE,X-hs/2,Y-hs/2,hs,hs)}
+  ctx.globalAlpha=1;
+
+  // spokes
+  ctx.lineWidth=Math.max(.5,R/320);
+  for(const s of SPOKES){P3(s.d[0]*s.r0,s.d[1]*s.r0,s.d[2]*s.r0);const x0=PX,y0=PY;P3(s.d[0]*s.r1,s.d[1]*s.r1,s.d[2]*s.r1);
+    const g=ctx.createLinearGradient(x0,y0,PX,PY),a=s.a*bright*(.45+.3*(PZ+1));
+    g.addColorStop(0,`rgba(255,200,110,${Math.min(1,a)})`);g.addColorStop(.5,`rgba(255,130,25,${a*.45})`);g.addColorStop(1,'rgba(255,100,0,0)');
+    ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(PX,PY);ctx.stroke()}
+
+  // inner shell + gyroscope
+  setRot(-ay*1.7+.6,axv*1.1);drawLayer(INNER,bright*(.8+amp*.4));setRot(ay,axv);
+  for(const g of GYRO){g.a+=g.va*dt*spin;g.b+=g.vb*dt*spin;g.ph+=g.vp*dt*spin*(1+amp*2);
+    const Bn=bins();
+    for(const[u0,len]of g.dash){const n=Math.ceil(len*26);let pz=0,px=0,py=0;
+      for(let k=0;k<=n;k++){const u=g.ph+u0+len*k/n;const p=tilt([Math.cos(u)*g.r,Math.sin(u)*g.r,0],g.a,g.b);P3(p[0],p[1],p[2]);
+        if(k){const b=Bn[binOf((pz+PZ)/2)];b.moveTo(px,py);b.lineTo(PX,PY)}px=PX;py=PY;pz=PZ}}
+    for(let i=0;i<NB;i++){const d=(i+.5)/NB;ctx.strokeStyle=oc(d,.65*bright*(.15+.85*d));
+      ctx.lineWidth=Math.max(.6,g.w*R/240*(.6+.7*d));ctx.stroke(Bn[i])}}
+
+  // outer shell
+  drawLayer(FRAME,bright);drawLayer(TRACE,bright*(.9+amp*.3));
+  setRot(ay*1.5+1.1,axv*.9);drawLayer(THICK,bright);drawLayer(FRAG,bright);setRot(ay,axv);
+
+  // pads at trace ends
+  {const Bn=bins(),pr=Math.max(.8,R/210);for(const n of NODES){P3(n[0],n[1],n[2]);const b=Bn[binOf(PZ)];b.moveTo(PX+pr,PY);b.arc(PX,PY,pr*(.6+.6*(PZ+1)/2),0,TAU)}
+   for(let i=0;i<NB;i++){const d=(i+.5)/NB;ctx.fillStyle=oc(.3+d*.7,bright*(.1+.9*d*d));ctx.fill(Bn[i])}}
+
+  // energy pulses running along the traces
+  const pulseSpeed=(state==='think'?2.4:1)+amp*2.5;
+  for(const tr of TRACES){if(!tr.live)continue;tr.phase+=dt*tr.speed*pulseSpeed;const u=tr.phase%1.8;if(!(u>=0&&u<=1))continue;
+    const n=tr.pts.length/1,f=u*(n-1),i=f|0,w=f-i,a=tr.pts[i],b=tr.pts[Math.min(n-1,i+1)];
+    P3(a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w,a[2]+(b[2]-a[2])*w);if(PZ<-.2)continue;
+    const s=R*.07*(.5+.5*(PZ+1)/2);ctx.globalAlpha=Math.min(1,bright*(.35+.5*(PZ+1)/2));ctx.drawImage(GLOW,PX-s/2,PY-s/2,s,s)}
+  ctx.globalAlpha=1;
+
+  // sparks
+  {const Bn=bins(),push=1+amp*.05;
+   for(const p of SPARK){const tw=.5+.5*Math.sin(t*p.f+p.ph),k=push+(amp*.03*Math.sin(p.ph*7+t*9));P3(p.x*k,p.y*k,p.z*k);
+     const d=(PZ+1)/2,b=Math.min(NB-1,(d*tw*NB)|0),s=p.s*(R/260)*(.5+d);Bn[b].rect(PX-s/2,PY-s/2,s,s)}
+   for(let i=0;i<NB;i++){const d=(i+.5)/NB;ctx.fillStyle=oc(.35+d*.65,bright*(.12+.95*d));ctx.fill(Bn[i])}}
+
+  // bokeh in the volume (drifts slower than the shell: parallax)
+  setRot(ay*.55,axv);
+  for(const b of BOK){P3(b.x,b.y,b.z);const d=(PZ+1)/2,s=b.s*R*(.5+d*1.6);
+    ctx.globalAlpha=Math.min(1,b.a*bright*(.18+.55*d));ctx.drawImage(b.soft?SOFT:BOKEH,PX-s/2,PY-s/2,s,s)}
+  ctx.globalAlpha=1;setRot(ay,axv);
+
+  drawOrbits(bright,dt);
+  drawCore(bright);
+  if(compact&&!ICON){const rr=m/2-m/40-1.2;ctx.lineWidth=1.4;ctx.strokeStyle=`rgba(255,160,50,${.35+amp*.3+(listening?.2:0)})`;
+    ctx.beginPath();ctx.arc(W/2,H/2,rr,0,TAU);ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='rgba(255,120,20,.08)';ctx.beginPath();ctx.arc(W/2,H/2,rr-3,0,TAU);ctx.stroke()}
+  if(!ICON&&!compact)drawHudRings(bright);
+  if(!compact&&!ICON){
+    for(const b of FG){b.x=(b.x+b.vx*dt+1.2)%1.2;b.y=(b.y+b.vy*dt+1.2)%1.2;const s=b.s*m;ctx.globalAlpha=b.a;ctx.drawImage(BOKEH,(b.x-.1)*W-s/2,(b.y-.1)*H-s/2,s,s)}
+    ctx.globalAlpha=1;
+    // faint glass reflection across the lower orb
+    const gy=Y+R*.62,g=ctx.createLinearGradient(X-R*1.6,0,X+R*1.6,0);
+    g.addColorStop(0,'rgba(255,200,140,0)');g.addColorStop(.5,`rgba(255,200,140,${.05+amp*.03})`);g.addColorStop(1,'rgba(255,200,140,0)');
+    ctx.fillStyle=g;ctx.fillRect(X-R*1.6,gy-R*.03,R*3.2,R*.06);
+    drawFrame();
+  }
+
+  // bloom: blur a quarter-size copy and add it back on top
+  bx.setTransform(1,0,0,1,0,0);bx.globalCompositeOperation='source-over';bx.clearRect(0,0,bc.width,bc.height);
+  bx.filter=`blur(${Math.max(2,bc.width/220).toFixed(1)}px)`;bx.drawImage(cv,0,0,bc.width,bc.height);bx.filter='none';
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8+amp*.2;ctx.drawImage(bc,0,0,cv.width,cv.height);ctx.globalAlpha=1;
+  if(!ICON){ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgb(255,196,128)';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over'}
+}
+
+function drawOrbits(bright,dt){
+  setRot(ay*.3,axv0);
+  // particle halo
+  {const Bn=bins(),ca=Math.cos(.42),sa=Math.sin(.42),cb=Math.cos(t*.04),sb=Math.sin(t*.04),sp=spin*(1+amp*1.5);
+   for(const p of HALO){p.u+=p.w*dt*sp;const x0=Math.cos(p.u)*p.r,z0=Math.sin(p.u)*p.r,y1=p.y*ca-z0*sa,z1=p.y*sa+z0*ca;
+     P3(x0*cb+z1*sb,y1,-x0*sb+z1*cb);const tw=.55+.45*Math.sin(t*2+p.ph),b=behind()?0:Math.min(NB-1,((PZ+1)/2*tw*NB)|0),
+     s=p.s*(R/280)*(.6+(PZ+1)/2);Bn[b].rect(PX-s/2,PY-s/2,s,s)}
+   for(let i=0;i<NB;i++){const d=(i+.5)/NB;ctx.fillStyle=oc(.25+d*.75,bright*(.08+.8*d));ctx.fill(Bn[i])}}
+  // rings
+  for(const o of ORBITS){o.a+=o.va*dt*spin;o.b+=o.vb*dt*spin;o.ph+=o.vp*dt*spin*(1+amp*1.5);
+    const Bn=bins(),Tk=bins(),ca=Math.cos(o.a),sa=Math.sin(o.a),cb=Math.cos(o.b),sb=Math.sin(o.b);
+    const pt=(u,r)=>{const x=Math.cos(u)*r,y=Math.sin(u)*r,y1=y*ca,z1=y*sa;P3(x*cb+z1*sb,y1,-x*sb+z1*cb)};
+    for(const[u0,len]of o.dash){const n=Math.ceil(len*30);let px=0,py=0,pz=0;
+      for(let k=0;k<=n;k++){const u=o.ph+u0+len*k/n;pt(u,o.r);if(k){const b=Bn[binOcc((pz+PZ)/2)];b.moveTo(px,py);b.lineTo(PX,PY)}
+        px=PX;py=PY;pz=PZ;
+        if(k%4===0){const x0=PX,y0=PY;pt(u,o.r*1.035);const b=Tk[binOcc(PZ)];b.moveTo(x0,y0);b.lineTo(PX,PY);PX=px;PY=py;PZ=pz}}}
+    for(let i=0;i<NB;i++){const d=(i+.5)/NB;ctx.strokeStyle=oc(d,bright*(.06+.8*d*d));ctx.lineWidth=Math.max(.5,o.w*R/250*(.4+.9*d));ctx.stroke(Bn[i]);
+      ctx.strokeStyle=oc(d,bright*(.04+.45*d*d));ctx.lineWidth=Math.max(.5,R/400);ctx.stroke(Tk[i])}
+    // satellites riding the ring, with a short glowing trail
+    for(const s0 of o.sats){const u=o.ph*1.6+s0;
+      for(let k=0;k<6;k++){pt(u-k*.025*Math.sign(o.vp),o.r);if(behind())break;const d=(PZ+1)/2,sz=R*(.11-k*.014)*(.45+.75*d);
+        ctx.globalAlpha=Math.min(1,bright*(.25+.7*d)*(1-k/6));ctx.drawImage(GLOW,PX-sz/2,PY-sz/2,sz,sz)}}
+    ctx.globalAlpha=1}
+  setRot(ay,axv0);
+}
+
+function drawCore(bright){
+  const cr=R*.145*(1+amp*.45)*(state==='think'?1+.06*Math.sin(t*6):1);
+  ctx.globalAlpha=Math.min(1,.55+amp*.45);const gs=cr*8;ctx.drawImage(GLOW,X-gs/2,Y-gs/2,gs,gs);ctx.globalAlpha=1;
+  // dark throat of the lens
+  ctx.globalCompositeOperation='source-over';
+  let g=ctx.createRadialGradient(X,Y,0,X,Y,cr*.95);g.addColorStop(0,'rgba(25,8,0,.85)');g.addColorStop(1,'rgba(25,8,0,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,cr*.95,0,TAU);ctx.fill();
+  ctx.globalCompositeOperation='lighter';
+  // tunnel rings, offset to look like a tube going in
+  const ox=Math.cos(t*.4)*cr*.05,oy=Math.sin(t*.33)*cr*.04;
+  for(let k=0;k<9;k++){const rk=cr*(1.2-k*.105);ctx.strokeStyle=`rgba(255,${200+k*6},${120+k*12},${(.18+k*.07)*bright})`;
+    ctx.lineWidth=Math.max(.6,cr*(.07-k*.006));ctx.beginPath();ctx.arc(X+ox*k,Y+oy*k,rk,0,TAU);ctx.stroke()}
+  ctx.strokeStyle=`rgba(255,236,190,${Math.min(1,.75*bright+.2)})`;ctx.lineWidth=Math.max(1,cr*.11);ctx.beginPath();ctx.arc(X,Y,cr,0,TAU);ctx.stroke();
+  // hot centre
+  g=ctx.createRadialGradient(X+ox*7,Y+oy*7,0,X+ox*7,Y+oy*7,cr*.42);g.addColorStop(0,`rgba(255,250,235,${.35+amp*.6})`);g.addColorStop(1,'rgba(255,170,60,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(X+ox*7,Y+oy*7,cr*.42,0,TAU);ctx.fill();
+  // lens ticks + segmented collar
+  ctx.lineWidth=Math.max(.6,cr*.025);ctx.strokeStyle=`rgba(255,190,100,${.5*bright})`;ctx.beginPath();
+  for(let i=0;i<72;i++){const a=i/72*TAU+t*.25*spin,r0=cr*1.45,r1=cr*(i%6?1.6:1.78);ctx.moveTo(X+Math.cos(a)*r0,Y+Math.sin(a)*r0);ctx.lineTo(X+Math.cos(a)*r1,Y+Math.sin(a)*r1)}ctx.stroke();
+  ctx.lineWidth=Math.max(.8,cr*.06);ctx.strokeStyle=`rgba(255,175,70,${.55*bright})`;
+  for(let i=0;i<3;i++){const a=i/3*TAU-t*.4*spin;ctx.beginPath();ctx.arc(X,Y,cr*2.15,a,a+1.6);ctx.stroke()}
+  // swirl filaments, livelier when speaking
+  ctx.lineWidth=Math.max(.5,cr*.03);
+  for(let k=0;k<6;k++){ctx.strokeStyle=`rgba(255,${200+k*8},130,${(.12+amp*.45)*bright})`;ctx.beginPath();
+    for(let s=0;s<=36;s++){const u=s/36,an=u*4.5+k*1.05+t*(1.2+k*.15)*spin*.5,rr=cr*(1.1+u*1.3)*(1+amp*.25*Math.sin(t*12+k));
+      const px=X+Math.cos(an)*rr,py=Y+Math.sin(an)*rr*.8;s?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}
+}
+
+function drawHudRings(bright){
+  const lr=listening?1:0;
+  ctx.lineWidth=Math.max(.6,R/260);
+  ctx.strokeStyle=`rgba(255,165,60,${(.22+lr*.3+amp*.25)*Math.min(1,bright+.2)})`;
+  for(let i=0;i<4;i++){const a=i/4*TAU+t*.06;ctx.beginPath();ctx.arc(X,Y,R*1.74,a,a+1.15);ctx.stroke()}
+  ctx.beginPath();for(let i=0;i<120;i++){if(i%30>26)continue;const a=i/120*TAU-t*.03,r0=R*1.79,r1=R*(i%10?1.81:1.85);
+    ctx.moveTo(X+Math.cos(a)*r0,Y+Math.sin(a)*r0);ctx.lineTo(X+Math.cos(a)*r1,Y+Math.sin(a)*r1)}
+  ctx.strokeStyle=`rgba(255,165,60,${(.13+lr*.25)*Math.min(1,bright+.2)})`;ctx.stroke();
+}
+
+function drawFrame(){
+  ctx.strokeStyle='rgba(255,150,40,.2)';ctx.lineWidth=1;const mg=18,L=Math.min(80,W*.1);
+  [[mg,mg,1,1],[W-mg,mg,-1,1],[mg,H-mg,1,-1],[W-mg,H-mg,-1,-1]].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*L,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*L);ctx.stroke()});
+  // side scales
+  ctx.strokeStyle='rgba(255,150,40,.12)';ctx.beginPath();
+  for(let i=0;i<=40;i++){const y=H*.3+i*(H*.4/40),l=i%5?6:14;ctx.moveTo(mg,y);ctx.lineTo(mg+l,y);ctx.moveTo(W-mg,y);ctx.lineTo(W-mg-l,y)}ctx.stroke();
+}
+
+// ------------------------------------------------------------------ HUD text
+const $=id=>document.getElementById(id);
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'}).toUpperCase()}
+setInterval(tick,1000);tick();
+
+// ------------------------------------------------------------------ called from Python
+const sayEl=$('say'),youEl=$('you');
+let typer=null,actT=null;
+function setMode(m){compact=m==='compact';document.body.classList.toggle('compact',compact);document.body.classList.toggle('full',!compact)}
+window.ui={
+  owner(n){$('owner').textContent='PERSONAL INTELLIGENCE'+(n?' // '+n.toUpperCase():'')},
+  state(s){state=s;$('st').textContent=s==='think'?'THINKING':s==='speak'?'SPEAKING':listening?'LISTENING':'IDLE';if(s==='think')sayEl.textContent='…'},
+  speak(text,envelope,ms,append){
+    state='speak';$('st').textContent='SPEAKING';env=envelope;envMs=ms||33;envStart=performance.now();
+    clearInterval(typer);let i=0;
+    const base=append&&sayEl.dataset.full?sayEl.dataset.full+' ':'';
+    sayEl.dataset.full=base+text;
+    const total=envelope?envelope.length*envMs:text.length*60,step=Math.max(12,Math.min(60,total/text.length));
+    typer=setInterval(()=>{sayEl.textContent=base+text.slice(0,++i);sayEl.scrollTop=sayEl.scrollHeight;if(i>=text.length)clearInterval(typer)},step);
+  },
+  heard(t){youEl.textContent='› '+t},
+  dock(on){setMode(on?'compact':'full')},
+  mode(m){setMode(m)},
+  action(n){$('act').textContent='› EXECUTING  '+n.replace(/_/g,' ').toUpperCase();$('act').classList.add('on');clearTimeout(actT);actT=setTimeout(()=>$('act').classList.remove('on'),3500)},
+  listening(on){listening=on;if(state==='idle')$('st').textContent=on?'LISTENING':'IDLE'},
+  status(s){$('status').textContent=s;$('mic').classList.toggle('off',/MIC OFF/.test(s))},
+  notice(s){sayEl.textContent=s},
+  perf(fps){maxFps=fps||60},
+  visible(on){const was=shown;shown=!!on;if(shown&&!was)last=performance.now()},
+  game(s){if(!s)return;const g=$('game'),a=$('auto');g.classList.remove('busy');a.classList.remove('busy');
+    g.classList.toggle('lit',!!s.on);a.classList.toggle('off',!s.auto);a.classList.toggle('lit',!!s.auto);
+    g.title=s.on?('Game mode ON'+(s.why&&s.why!=='manual'?' ('+s.why+')':'')+': click to switch it off'):'Game mode off: click for the lighter brain';
+    a.title=s.auto?'Auto game mode ON: switches by itself when a game runs. Click to turn auto off':'Auto game mode OFF: only the GAME button switches it'},
+};
+
+// ------------------------------------------------------------------ user input
+const api=()=>window.pywebview&&window.pywebview.api;
+$('bar').onsubmit=e=>{e.preventDefault();const q=$('q');if(q.value.trim()&&api())api().send(q.value);q.value=''};
+$('mic').onclick=()=>api()&&api().toggle_mic();
+$('game').onclick=()=>{if(api()){$('game').classList.add('busy');api().toggle_game()}};
+$('auto').onclick=()=>{if(api()){$('auto').classList.add('busy');api().toggle_auto_game()}};
+const fs=()=>api()&&api().toggle_fullscreen();
+$('fs').onclick=fs;$('mfs').onclick=fs;
+cv.addEventListener('dblclick',fs);
+addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();fs()}});
+$('min').onclick=()=>api()&&api().minimize();
+$('x').onclick=$('mx').onclick=()=>api()&&api().quit();
+
+if(ICON){document.body.className='icon';}
+if(Q.has('t'))t=+Q.get('t');if(Q.get('mode')==='compact')setMode('compact');if(Q.has('state'))state=Q.get('state');
+addEventListener('resize',layout);layout();
+{const tg=target();orb.x=tg.x;orb.y=tg.y;orb.r=tg.r}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

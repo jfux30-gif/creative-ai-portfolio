@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100f16">
+  <meta name="description" content="Abstract Radio — a listening room for your YouTube music picks.">
+  <title>Abstract Radio — a little listening room</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="Abstract Radio home"><span class="brand-mark">a/r</span> ABSTRACT RADIO</a>
+    <span class="edition">A PERSONAL LISTENING ROOM · VOL. 001</span>
+    <nav class="site-nav" aria-label="Main navigation"><a href="./" aria-current="page">LISTEN</a><a href="./about.html">ABOUT</a></nav>
+    <span class="live"><i></i> TUNED IN</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">LESS SCROLLING. MORE LISTENING.</p><h1>Let's <em>Vibe</em></h1></div>
+      <p class="intro-copy">A place for the sounds you keep coming back to.<br>Pick a song. Make yourself at home.</p>
+    </section>
+
+    <div class="listening-room">
+      <section class="record-panel" aria-label="YouTube music player">
+        <div class="player-shell">
+          <div class="player-top"><span>ABSTRACT RADIO<br>YOUR FREQUENCY / 001</span><span aria-hidden="true">↗</span></div>
+          <div class="youtube-frame"><iframe id="youtube-frame" title="YouTube music player" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+          <div class="player-bottom"><span class="signal"><i></i> NOW TUNED IN</span><span>PLAYBACK CONTROLS INSIDE THE VIDEO</span></div>
+        </div>
+        <div class="track-heading"><div><p class="eyebrow">ON THE AIR</p><h2 id="youtube-title">Hotel California</h2><p id="youtube-artist">Joji · Piss in the Wind</p></div><span class="track-number">01</span></div>
+      </section>
+
+      <section class="queue-panel" aria-labelledby="collection-title">
+        <div class="collection-head"><span class="eyebrow">THE CURRENT ROTATION</span><span class="pill">YOUTUBE PICKS</span></div>
+        <h2 id="collection-title">A change of pace.</h2>
+        <p class="collection-copy">Choose a song below, or bring your own YouTube link.<br>Every pick plays in the listening room beside it.</p>
+        <div class="youtube-picks" role="group" aria-label="Featured song picks">
+          <button class="youtube-pick selected" type="button" data-video="uFaShu5UZcs" data-title="Hotel California" data-artist="Joji · Piss in the Wind" aria-pressed="true"><span class="row-number">01</span><span class="pick-disc pick-joji" aria-hidden="true">J</span><span class="pick-copy"><strong>Hotel California</strong><small>Joji · Piss in the Wind</small></span><span class="row-play" aria-hidden="true">↗</span></button>
+          <button class="youtube-pick" type="button" data-video="ZX_mvoY_Hg0" data-title="Not You Too" data-artist="Drake feat. Chris Brown" aria-pressed="false"><span class="row-number">02</span><span class="pick-disc pick-drake" aria-hidden="true">D</span><span class="pick-copy"><strong>Not You Too</strong><small>Drake feat. Chris Brown</small></span><span class="row-play" aria-hidden="true">↗</span></button>
+          <button class="youtube-pick" type="button" data-video="oP4sBeV7llE" data-title="Like a Tattoo" data-artist="Sade" aria-pressed="false"><span class="row-number">03</span><span class="pick-disc pick-sade" aria-hidden="true">S</span><span class="pick-copy"><strong>Like a Tattoo</strong><small>Sade</small></span><span class="row-play" aria-hidden="true">↗</span></button>
+        </div>
+        <form id="youtube-form" class="youtube-form"><label for="youtube-url">OR PASTE A YOUTUBE VIDEO LINK</label><div class="youtube-entry"><input id="youtube-url" type="url" inputmode="url" placeholder="https://music.youtube.com/watch?v=…" autocomplete="url" required><button type="submit">Load player <span aria-hidden="true">↗</span></button></div><p id="youtube-feedback" class="youtube-feedback" role="status" aria-live="polite">Choose a song or paste a link to change the station.</p></form>
+        <div class="note"><span class="note-icon">✳</span><p>A little less noise.<br><span>Press play in the YouTube player when you're ready.</span></p></div>
+      </section>
+    </div>
+    <div class="player-link"><span id="youtube-now">Hotel California · Joji</span><a id="youtube-open" href="https://www.youtube.com/watch?v=uFaShu5UZcs" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
+  </main>
+  <footer><span>A HOMEWORK EXPERIMENT IN SOUND & INTERACTION</span><span>TAKE YOUR TIME. <span class="footer-star">✳</span></span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
